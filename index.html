@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#172554">
+<title>BudgetBuddy PH — Money made clearer</title>
+<style>
+:root{--navy:#172554;--blue:#2563eb;--sky:#eff6ff;--green:#15803d;--red:#b91c1c;--ink:#172033;--muted:#64748b;--line:#e2e8f0;--bg:#f5f7fb;--card:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+header{background:linear-gradient(120deg,#172554,#1d4ed8);color:#fff;padding:24px max(18px,calc((100% - 1080px)/2)) 28px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-weight:800;font-size:21px;letter-spacing:-.5px}.brand span{color:#93c5fd}.tag{font-size:12px;color:#dbeafe}
+main{max-width:1080px;margin:22px auto;padding:0 16px 40px}.welcome{margin:18px 0 22px}.welcome h1{font-size:25px;margin:0 0 4px}.welcome p{margin:0;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:17px;box-shadow:0 4px 18px #0f172a08}.metric-label{color:var(--muted);font-size:13px}.metric{font-size:24px;font-weight:800;margin-top:5px;letter-spacing:-.5px}.metric.income{color:var(--green)}.metric.expense{color:var(--red)}
+.layout{display:grid;grid-template-columns:1.05fr .95fr;gap:15px;margin-top:15px}.section-title{font-size:17px;font-weight:750;margin:0 0 14px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}label{font-size:13px;color:#475569;font-weight:650}input,select{width:100%;border:1px solid #cbd5e1;border-radius:10px;padding:11px 12px;font:inherit;background:#fff;color:var(--ink);min-height:44px}input:focus,select:focus{outline:3px solid #bfdbfe;border-color:var(--blue)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.btn{border:0;border-radius:10px;padding:11px 15px;font:700 14px system-ui;cursor:pointer;background:var(--blue);color:#fff}.btn:hover{filter:brightness(.95)}.btn.secondary{background:#e2e8f0;color:#1e293b}.btn.danger{background:#fee2e2;color:#991b1b}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.transactions{margin-top:15px}.transaction{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}.transaction:last-child{border:0}.tx-name{font-weight:700}.tx-meta{font-size:12px;color:var(--muted)}.amount{font-weight:800;white-space:nowrap}.amount.plus{color:var(--green)}.amount.minus{color:var(--red)}.empty{padding:22px 0;text-align:center;color:var(--muted)}
+.goal-line{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:12px 0}.goal-fill{height:100%;background:#2563eb;border-radius:99px;width:0}.goal-info{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted)}
+.reportbar{height:12px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:8px 0 14px}.reportfill{height:100%;background:#60a5fa;width:0}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 28px}
+.notice{background:#eff6ff;border:1px solid #bfdbfe;border-radius:12px;padding:12px 14px;color:#1e40af;font-size:13px;margin-top:15px}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.metric{font-size:21px}}
+@media(max-width:380px){.row{grid-template-columns:1fr}.metric{font-size:19px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="brand">BudgetBuddy <span>PH</span></div><div class="tag">Your money. Your plan. Your progress.</div></div></header>
+<main>
+  <div class="welcome"><h1>Money dashboard</h1><p>Track your income, expenses, and savings in one place.</p></div>
+  <section class="grid">
+    <div class="card"><div class="metric-label">Available balance</div><div class="metric" id="balance">₱0.00</div></div>
+    <div class="card"><div class="metric-label">Total income</div><div class="metric income" id="income">₱0.00</div></div>
+    <div class="card"><div class="metric-label">Total expenses</div><div class="metric expense" id="expense">₱0.00</div></div>
+    <div class="card"><div class="metric-label">Savings goal progress</div><div class="metric" id="progress">0%</div></div>
+  </section>
+  <section class="layout">
+    <div class="card">
+      <h2 class="section-title">Add a transaction</h2>
+      <form id="txForm">
+        <div class="row">
+          <div class="field"><label for="type">Transaction type</label><select id="type"><option value="expense">Expense</option><option value="income">Income</option></select></div>
+          <div class="field"><label for="amount">Amount (₱)</label><input id="amount" type="number" min="0.01" step="0.01" placeholder="e.g. 250" required></div>
+        </div>
+        <div class="field"><label for="description">Description</label><input id="description" maxlength="70" placeholder="e.g. Groceries" required></div>
+        <div class="row">
+          <div class="field"><label for="category">Category</label><select id="category"><option>Food</option><option>Transport</option><option>Bills</option><option>Shopping</option><option>Health</option><option>Education</option><option>Salary</option><option>Business</option><option>Allowance</option><option>Other</option></select></div>
+          <div class="field"><label for="date">Date</label><input id="date" type="date" required></div>
+        </div>
+        <button class="btn" type="submit">+ Save transaction</button>
+      </form>
+    </div>
+    <div class="card">
+      <h2 class="section-title">Savings goal</h2>
+      <form id="goalForm">
+        <div class="field"><label for="goalName">What are you saving for?</label><input id="goalName" maxlength="50" placeholder="e.g. Emergency fund"></div>
+        <div class="field"><label for="goalAmount">Target amount (₱)</label><input id="goalAmount" type="number" min="1" step="0.01" placeholder="e.g. 10000" required></div>
+        <div class="field"><label for="savedAmount">Amount saved so far (₱)</label><input id="savedAmount" type="number" min="0" step="0.01" placeholder="e.g. 1500" required></div>
+        <button class="btn" type="submit">Update savings goal</button>
+      </form>
+      <div style="margin-top:20px;font-weight:750" id="goalTitle">No savings goal yet</div>
+      <div class="goal-line"><div class="goal-fill" id="goalFill"></div></div>
+      <div class="goal-info"><span id="goalSaved">₱0 saved</span><span id="goalTarget">₱0 target</span></div>
+    </div>
+  </section>
+  <section class="card transactions">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 class="section-title" style="margin:0">Recent transactions</h2><div class="actions"><select id="filter" aria-label="Filter transactions" style="width:auto;min-width:130px"><option value="all">All types</option><option value="income">Income only</option><option value="expense">Expenses only</option></select><button class="btn secondary" id="exportBtn" type="button">Export CSV</button></div></div>
+    <div id="transactionList"></div>
+  </section>
+  <section class="card" style="margin-top:15px">
+    <h2 class="section-title">This month's spending</h2>
+    <div class="goal-info"><span>Expenses recorded this month</span><strong id="monthExpense">₱0.00</strong></div>
+    <div class="reportbar"><div class="reportfill" id="monthBar"></div></div>
+    <div class="tx-meta" id="monthHint">Add expenses to see your monthly spending summary.</div>
+  </section>
+  <div class="notice"><strong>Your data stays on this device.</strong> This starter app saves information in this browser using local storage. Clearing browser data or changing devices may remove or not transfer your records. Export your transactions regularly. This is not a bank account or payment service.</div>
+</main>
+<footer>BudgetBuddy PH · Personal budgeting tool · Not financial advice</footer>
+<script>
+(() => {
+  const KEY='budgetbuddy_ph_v1';
+  const $=id=>document.getElementById(id);
+  const money=n=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(Number(n)||0);
+  const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+  let state={transactions:[],goal:{name:'',target:0,saved:0}};
+  try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&Array.isArray(saved.transactions))state={...state,...saved};}catch(e){}
+  $('date').value=today();
+  function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){alert('Could not save data. Your browser storage may be full. Please export your records.');}}
+  function render(){
+    const income=state.transactions.filter(t=>t.type==='income').reduce((s,t)=>s+t.amount,0);
+    const expense=state.transactions.filter(t=>t.type==='expense').reduce((s,t)=>s+t.amount,0);
+    $('balance').textContent=money(income-expense);$('income').textContent=money(income);$('expense').textContent=money(expense);
+    const pct=state.goal.target>0?Math.min(100,Math.round(state.goal.saved/state.goal.target*100)):0;
+    $('progress').textContent=pct+'%';$('goalTitle').textContent=state.goal.name||'No savings goal yet';
+    $('goalFill').style.width=pct+'%';$('goalSaved').textContent=money(state.goal.saved)+' saved';$('goalTarget').textContent=money(state.goal.target)+' target';
+    const filter=$('filter').value;
+    const items=[...state.transactions].filter(t=>filter==='all'||t.type===filter).sort((a,b)=>b.date.localeCompare(a.date)||b.id-a.id);
+    $('transactionList').innerHTML=items.length?items.map(t=>`<div class="transaction"><div><div class="tx-name">${escapeHtml(t.description)}</div><div class="tx-meta">${escapeHtml(t.category)} · ${escapeHtml(t.date)}</div></div><div class="actions" style="align-items:center"><span class="amount ${t.type==='income'?'plus':'minus'}">${t.type==='income'?'+':'−'}${money(t.amount)}</span><button class="btn danger" style="padding:6px 9px" data-delete="${t.id}" aria-label="Delete transaction">Delete</button></div></div>`).join(''):'<div class="empty">No transactions yet. Add your first income or expense above.</div>';
+    const now=new Date(),prefix=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+    const monthly=state.transactions.filter(t=>t.type==='expense'&&t.date.startsWith(prefix)).reduce((s,t)=>s+t.amount,0);
+    $('monthExpense').textContent=money(monthly);const scale=Math.max(monthly,1000);$('monthBar').style.width=Math.min(100,monthly/scale*100)+'%';
+    $('monthHint').textContent=`${state.transactions.filter(t=>t.type==='expense'&&t.date.startsWith(prefix)).length} expense transaction(s) recorded this month.`;
+  }
+  function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+  $('txForm').addEventListener('submit',e=>{e.preventDefault();const amount=Number($('amount').value);if(!Number.isFinite(amount)||amount<=0)return alert('Enter an amount greater than zero.');state.transactions.push({id:Date.now()+Math.random(),type:$('type').value,amount,description:$('description').value.trim(),category:$('category').value,date:$('date').value});persist();$('txForm').reset();$('date').value=today();render();});
+  $('goalForm').addEventListener('submit',e=>{e.preventDefault();const target=Number($('goalAmount').value),saved=Number($('savedAmount').value);if(target<=0||saved<0||!Number.isFinite(target)||!Number.isFinite(saved))return alert('Please enter valid savings amounts.');state.goal={name:$('goalName').value.trim()||'My savings goal',target,saved};persist();render();});
+  $('filter').addEventListener('change',render);
+  $('transactionList').addEventListener('click',e=>{const id=e.target.dataset.delete;if(!id)return;if(confirm('Delete this transaction?')){state.transactions=state.transactions.filter(t=>String(t.id)!==id);persist();render();}});
+  $('exportBtn').addEventListener('click',()=>{const rows=[['Type','Description','Category','Date','Amount'],...state.transactions.map(t=>[t.type,t.description,t.category,t.date,t.amount])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='budgetbuddy-transactions.csv';a.click();URL.revokeObjectURL(url);});
+  render();
+})();
+</script>
+</body>
+</html>
